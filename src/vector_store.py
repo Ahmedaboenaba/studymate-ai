@@ -86,6 +86,51 @@ def get_vector_store() -> Chroma:
     return vector_store
 
 
+def rebuild_vector_store(
+    chunks: list[Document]
+) -> Chroma:
+    """
+    Delete the existing collection and rebuild it
+    using the latest document chunks.
+    """
+
+    if not chunks:
+        raise ValueError("No document chunks provided!")
+
+    embeddings = get_embedding_model()
+
+    # Open the existing collection
+    vector_store = Chroma(
+        collection_name=COLLECTION_NAME,
+        embedding_function=embeddings,
+        persist_directory=VECTORSTORE_PATH
+    )
+
+    # Delete old collection data
+    vector_store.delete_collection()
+
+    # Create a fresh collection
+    vector_store = Chroma(
+        collection_name=COLLECTION_NAME,
+        embedding_function=embeddings,
+        persist_directory=VECTORSTORE_PATH
+    )
+
+    # Generate stable IDs
+    document_ids = [
+        generate_document_id(chunk)
+        for chunk in chunks
+    ]
+
+    # Store the latest chunks
+    vector_store.add_documents(
+        documents=chunks,
+        ids=document_ids
+    )
+
+    return vector_store
+
+
 def search_similar_chunks(
     query: str,
     k: int = 4
