@@ -1,0 +1,14 @@
+Retrieval-Augmented Generation (RAG) is a technique that enhances Large Language Models by providing external knowledge during the generation process.
+
+RAG consists of two main stages:
+1. Document Retrieval
+2. Answer Generation
+
+During retrieval, the system searches for relevant
+information from a knowledge base.
+
+During generation, the retrieved information is
+provided to the LLM as additional context.
+
+Embeddings represent text as numerical vectors
+that capture semantic meaning.
