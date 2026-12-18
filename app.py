@@ -1,4 +1,5 @@
 
+import html
 from pathlib import Path
 
 import streamlit as st
@@ -8,6 +9,37 @@ from src.text_splitter import split_documents
 from src.vector_store import rebuild_vector_store
 from src.rag_chain import ask_question
 
+
+# =====================================
+# Render Answer Function
+def render_answer(answer: str):
+
+    contains_arabic = any(
+        "\u0600" <= char <= "\u06FF"
+        for char in answer
+    )
+
+    if contains_arabic:
+
+        safe_answer = html.escape(answer)
+        safe_answer = safe_answer.replace("\n", "<br>")
+
+        st.markdown(
+            f"""
+            <div dir="rtl" style="
+                text-align: right;
+                line-height: 2;
+                font-size: 16px;
+                padding: 8px 4px;
+            ">
+                {safe_answer}
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    else:
+        st.markdown(answer)
 
 # =====================================
 # 1. Application Configuration
@@ -209,7 +241,7 @@ if question:
                 answer = result["answer"]
                 sources = result["sources"]
 
-                st.markdown(answer)
+                render_answer(answer)
 
                 if sources:
 
@@ -242,3 +274,5 @@ if question:
                     "content": error_message,
                     "sources": []
                 })
+
+
